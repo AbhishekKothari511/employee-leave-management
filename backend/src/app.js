@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
@@ -22,6 +23,9 @@ app.get("/api/health", (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// API routes
+app.use("/api/auth", authRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {
