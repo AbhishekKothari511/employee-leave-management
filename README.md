@@ -170,12 +170,13 @@ Open `http://localhost:5173` in your browser.
 
 ## Screenshots
 
-Save screenshots of the running app inside `docs/screenshots/` and replace the placeholders below:
+### Admin Leave Console
+![Admin Leave Console](docs/screenshots/admin-dashboard.png)
 
-- `docs/screenshots/login.png` — Login & Registration screens
-- `docs/screenshots/employee-dashboard.png` — Employee Dashboard & Leave Form
-- `docs/screenshots/admin-dashboard.png` — Admin Leave Console & Filters
-- `docs/screenshots/reject-modal.png` — Admin Rejection Comment Modal
+Additional screenshots you can add to `docs/screenshots/`:
+- `login.png` — Login & Registration screens
+- `employee-dashboard.png` — Employee Dashboard & Leave Form
+- `reject-modal.png` — Admin Rejection Comment Modal
 
 ---
 
