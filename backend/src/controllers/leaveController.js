@@ -3,26 +3,26 @@ const { LeaveRequest, LEAVE_TYPES, LEAVE_STATUSES } = require("../models/LeaveRe
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
-// Parse date string as UTC midnight to prevent timezone off-by-one shifts
+// Convert YYYY-MM-DD strings into UTC midnight so dates don't shift by timezone
 const parseDateOnly = (value) => {
   if (!value) return null;
   const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (match) {
-    const [, year, month, day] = match;
-    const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-    if (
-      date.getUTCFullYear() === Number(year) &&
-      date.getUTCMonth() === Number(month) - 1 &&
-      date.getUTCDate() === Number(day)
-    ) {
-      return date;
-    }
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month, day));
+
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month ||
+    date.getUTCDate() !== day
+  ) {
     return null;
   }
 
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return new Date(Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate()));
+  return date;
 };
 
 const calculateTotalDays = (startDate, endDate) => {
@@ -30,22 +30,19 @@ const calculateTotalDays = (startDate, endDate) => {
 };
 
 const buildSummary = (leaves) => {
-  return leaves.reduce(
-    (acc, item) => {
-      acc.total += 1;
-      if (item.status === "Pending") acc.pending += 1;
-      if (item.status === "Approved") acc.approved += 1;
-      if (item.status === "Rejected") acc.rejected += 1;
-      if (item.status === "Cancelled") acc.cancelled += 1;
-      return acc;
-    },
-    { total: 0, pending: 0, approved: 0, rejected: 0, cancelled: 0 }
-  );
+  const summary = { total: 0, pending: 0, approved: 0, rejected: 0, cancelled: 0 };
+
+  for (const item of leaves) {
+    summary.total += 1;
+    if (item.status === "Pending") summary.pending += 1;
+    if (item.status === "Approved") summary.approved += 1;
+    if (item.status === "Rejected") summary.rejected += 1;
+    if (item.status === "Cancelled") summary.cancelled += 1;
+  }
+
+  return summary;
 };
 
-// @desc    Create a new leave request
-// @route   POST /api/leaves
-// @access  Private (Employee)
 const createLeave = async (req, res, next) => {
   try {
     const { leaveType, startDate, endDate, reason } = req.body;
@@ -78,7 +75,7 @@ const createLeave = async (req, res, next) => {
       });
     }
 
-    // Prevent overlapping Pending or Approved leave requests for the same employee
+    // Block overlapping Pending or Approved requests for the same employee
     const overlapping = await LeaveRequest.findOne({
       employee: req.user._id,
       status: { $in: ["Pending", "Approved"] },
@@ -118,9 +115,6 @@ const createLeave = async (req, res, next) => {
   }
 };
 
-// @desc    Get logged-in employee's leave requests
-// @route   GET /api/leaves/my
-// @access  Private (Employee)
 const getMyLeaves = async (req, res, next) => {
   try {
     const { status } = req.query;
@@ -142,9 +136,6 @@ const getMyLeaves = async (req, res, next) => {
   }
 };
 
-// @desc    Cancel own pending leave request
-// @route   PATCH /api/leaves/:id/cancel
-// @access  Private (Employee owner)
 const cancelLeave = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -158,7 +149,6 @@ const cancelLeave = async (req, res, next) => {
       return res.status(404).json({ message: "Leave request not found" });
     }
 
-    // Ensure employees can only cancel their own leave requests
     if (leave.employee.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: "You can only cancel your own leave requests" });
     }
@@ -182,9 +172,6 @@ const cancelLeave = async (req, res, next) => {
   }
 };
 
-// @desc    Get all leave requests with optional filters
-// @route   GET /api/leaves
-// @access  Private (Admin)
 const getAllLeaves = async (req, res, next) => {
   try {
     const { status, leaveType, search } = req.query;
@@ -224,9 +211,6 @@ const getAllLeaves = async (req, res, next) => {
   }
 };
 
-// @desc    Approve or reject a pending leave request
-// @route   PATCH /api/leaves/:id/review
-// @access  Private (Admin)
 const reviewLeave = async (req, res, next) => {
   try {
     const { id } = req.params;

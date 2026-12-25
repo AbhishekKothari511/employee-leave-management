@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertCircle,
   Building2,
@@ -36,7 +36,7 @@ const EmployeeDashboard = () => {
   const [error, setError] = useState("");
   const [cancellingId, setCancellingId] = useState(null);
 
-  const fetchLeaves = useCallback(async () => {
+  const fetchLeaves = async () => {
     setLoading(true);
     setError("");
     try {
@@ -49,11 +49,11 @@ const EmployeeDashboard = () => {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  };
 
   useEffect(() => {
     fetchLeaves();
-  }, [fetchLeaves]);
+  }, [statusFilter]);
 
   const handleCancel = async (id) => {
     const confirmed = window.confirm("Cancel this pending leave request?");
@@ -83,7 +83,6 @@ const EmployeeDashboard = () => {
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Heading */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
@@ -102,7 +101,6 @@ const EmployeeDashboard = () => {
           </button>
         </div>
 
-        {/* Summary Stat Cards */}
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Total Requests"
@@ -135,9 +133,7 @@ const EmployeeDashboard = () => {
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Left column: Profile + Apply Form */}
           <div className="space-y-6 lg:col-span-1">
-            {/* Employee Profile Card */}
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex items-center gap-3.5">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-base font-bold text-white">
@@ -167,11 +163,9 @@ const EmployeeDashboard = () => {
               </div>
             </div>
 
-            {/* Leave Application Form */}
             <LeaveRequestForm onCreated={fetchLeaves} />
           </div>
 
-          {/* Right column: Leave History */}
           <div className="lg:col-span-2">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -182,7 +176,6 @@ const EmployeeDashboard = () => {
                   </p>
                 </div>
 
-                {/* Status Filter Pills */}
                 <div className="flex flex-wrap gap-1.5">
                   {FILTER_OPTIONS.map((option) => (
                     <button

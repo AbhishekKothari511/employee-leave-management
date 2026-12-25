@@ -1,7 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-// Verify JWT token and attach the logged-in user to req.user
 const protect = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -25,7 +24,6 @@ const protect = async (req, res, next) => {
   }
 };
 
-// Restrict route access to specific roles (e.g., authorizeRoles("admin"))
 const authorizeRoles = (...allowedRoles) => {
   return (req, res, next) => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {

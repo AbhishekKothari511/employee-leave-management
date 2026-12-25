@@ -22,7 +22,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, "Password is required"],
       minlength: [6, "Password must be at least 6 characters"],
-      select: false, // Never return hashed password by default in queries
+      select: false,
     },
     role: {
       type: String,
@@ -41,7 +41,7 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Hash password automatically before saving when it is created or changed
+// Hash password before saving if it was created or changed
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) {
     return next();
@@ -52,7 +52,6 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
-// Compare plain password from login form with stored bcrypt hash
 userSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
 };

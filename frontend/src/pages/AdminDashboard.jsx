@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertCircle,
   CalendarCheck2,
@@ -41,7 +41,7 @@ const AdminDashboard = () => {
   const [processingId, setProcessingId] = useState(null);
   const [rejectTarget, setRejectTarget] = useState(null);
 
-  // Debounce search typing so the API is not called on every keystroke
+  // Wait briefly after typing before calling the API
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearchQuery(searchInput.trim());
@@ -49,7 +49,7 @@ const AdminDashboard = () => {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const fetchAllLeaves = useCallback(async () => {
+  const fetchAllLeaves = async () => {
     setLoading(true);
     setError("");
     try {
@@ -66,11 +66,11 @@ const AdminDashboard = () => {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, typeFilter, searchQuery]);
+  };
 
   useEffect(() => {
     fetchAllLeaves();
-  }, [fetchAllLeaves]);
+  }, [statusFilter, typeFilter, searchQuery]);
 
   const showNotice = (message) => {
     setNotice(message);
@@ -148,7 +148,6 @@ const AdminDashboard = () => {
           </button>
         </div>
 
-        {/* Summary Stat Cards */}
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Total Requests"
@@ -180,7 +179,6 @@ const AdminDashboard = () => {
           />
         </div>
 
-        {/* Feedback Banners */}
         {notice && (
           <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -195,7 +193,6 @@ const AdminDashboard = () => {
           </div>
         )}
 
-        {/* Filters + Table Card */}
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="relative md:col-span-5">

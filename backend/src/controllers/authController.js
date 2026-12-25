@@ -10,9 +10,6 @@ const formatUser = (user) => ({
   createdAt: user.createdAt,
 });
 
-// @desc    Register a new employee account
-// @route   POST /api/auth/register
-// @access  Public
 const register = async (req, res, next) => {
   try {
     const { name, email, password, department } = req.body;
@@ -32,7 +29,7 @@ const register = async (req, res, next) => {
       return res.status(409).json({ message: "An account with this email already exists" });
     }
 
-    // Security: always assign "employee" on self-registration (never trust req.body.role)
+    // Always register new users as employees so callers can't set role=admin
     const user = await User.create({
       name: String(name).trim(),
       email: normalizedEmail,
@@ -60,9 +57,6 @@ const register = async (req, res, next) => {
   }
 };
 
-// @desc    Login with email and password
-// @route   POST /api/auth/login
-// @access  Public
 const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
@@ -95,9 +89,6 @@ const login = async (req, res, next) => {
   }
 };
 
-// @desc    Get current logged-in user profile
-// @route   GET /api/auth/me
-// @access  Private
 const getMe = async (req, res) => {
   res.status(200).json({
     user: formatUser(req.user),

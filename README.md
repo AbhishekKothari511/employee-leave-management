@@ -1,32 +1,36 @@
 # LeaveFlow — Employee Leave Management System
 
-A full-stack **MERN** application where employees submit and track leave requests, and administrators filter, review, approve, or reject them with comments. Built with JWT authentication, `bcrypt` password hashing, and backend-enforced role-based access control (RBAC).
+A MERN stack app where employees can apply for and track leave requests, and admins can filter, approve, or reject them with a comment. Uses JWT auth, `bcryptjs` password hashing, and role checks on the backend.
+
+## Live Demo
+
+- **App:** https://frontend-production-f7528c14.up.railway.app
+- **API health check:** https://backend-production-576a33f4.up.railway.app/api/health
 
 ---
 
-## Features Implemented
+## Features
 
-### Authentication & Authorization
-- Employee registration and login with validation and clear error handling
-- Passwords hashed with `bcryptjs` (never stored or returned in plaintext)
-- Stateless JWT authentication (`Authorization: Bearer <token>`)
-- Backend-enforced RBAC (`employee` vs `admin`) returning `401` (unauthenticated) and `403` (forbidden)
-- Public registration always assigns `role: "employee"` to prevent privilege escalation
+### Auth & Roles
+- Register and login with basic validation and error messages
+- Passwords hashed with `bcryptjs` and excluded from queries by default
+- JWT authentication using the `Authorization: Bearer <token>` header
+- Backend role checks (`employee` vs `admin`) returning `401` or `403`
+- Self-registration always creates an `employee` account
 
 ### Employee Dashboard (`/dashboard`)
 - Profile card (name, email, department, role, joined date)
-- Summary metric cards (Total, Pending, Approved, Rejected)
-- Leave application form (`Casual`, `Sick`, `Earned`, start/end dates, live duration preview, reason with character counter)
-- Leave history table with status filter pills
-- Displays admin rejection comments and reviewer details
-- Cancel action available only on own `Pending` requests
+- Counts for Total, Pending, Approved, and Rejected requests
+- Form to apply for `Casual`, `Sick`, or `Earned` leave with date range preview
+- Leave history table with status filter buttons
+- Shows admin rejection comments and reviewer details
+- Cancel button for your own `Pending` requests
 
 ### Admin Dashboard (`/admin`)
-- Summary metric cards across all leave requests
-- Filter by status, leave type, and debounced search (name, email, department, or reason)
-- One-click **Approve** action
-- **Reject** modal requiring a rejection comment (min 3 characters)
-- Reviewer name and timestamp stored on every decision
+- Counts across all employee requests
+- Filter by status, leave type, and search (name, email, department, or reason)
+- Approve button and Reject modal (requires a short comment)
+- Saves reviewer name and timestamp on each decision
 
 ---
 
